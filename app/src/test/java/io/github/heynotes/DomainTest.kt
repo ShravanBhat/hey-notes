@@ -14,5 +14,10 @@ class DomainTest {
         assertEquals(Action.Ignore, session.onUtterance("random talk"))
     }
 
+    @Test fun mergeKeepsBothLines() = assertEquals(
+        "buy milk\nbuy eggs",
+        Note(1, "buy milk", "Shopping", 1).absorb(Note(2, "buy eggs", "Shopping", 2)).text,
+    )
+
     @Test fun categorizes() = assertEquals("Shopping", RuleOrganizer().categorize("buy milk"))
 }

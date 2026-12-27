@@ -1,15 +1,10 @@
 # Hey Notes
-Offline Android voice notes. Say "hey notes", speak your note. It is transcribed on the phone and filed by category. Optionally, add a Gemini API key in the app: the note text (never audio) is then sent to Google for a better category and a title.
+Hands-free Android voice notes. Say "hey notes buy milk". Speech is transcribed on the phone with Vosk. With an optional Gemini API key, note text (never audio) goes to Google for category, title and reminder time.
+
+Features: assistant mode (starts after reboot), auto categories, to-dos, reminders, search, filters, editing, merging of related notes. With Gemini on, up to 30 open notes are sent with each new note to find a match.
 
 ## Build
-Push to GitHub, open the Actions tab, then download the `hey-notes-apk` artifact.
+Push to GitHub, open Actions, download `hey-notes-apk`.
 
-## Known limits
-- English (Indian) model only.
-- A pause ends the note.
-- The full recognizer runs all the time, which costs battery.
-- Start listening from the app after each reboot.
-- Categories come from keyword rules in `Domain.kt`.
-
-## Roadmap
-Dedicated wake word engine, edit and search, optional Go + SQL Server sync.
+## Setup
+Allow microphone and notifications, set Hey Notes as the default digital assistant, set battery usage to Unrestricted.

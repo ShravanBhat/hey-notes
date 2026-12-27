@@ -1,13 +1,15 @@
 package io.github.heynotes
 
-data class Note(val id: Long = 0, val text: String, val category: String, val createdAt: Long, val title: String = "")
+data class Note(val id: Long = 0, val text: String, val category: String, val createdAt: Long, val title: String = "", val done: Boolean = false, val remindAt: Long = 0)
 
-data class Refinement(val category: String, val title: String)
+data class Refinement(val category: String, val title: String, val remindAt: Long = 0, val mergeInto: Long = 0)
+
+/** Every original line is kept, so a merge can be split again. */
+fun Note.absorb(other: Note, newTitle: String = title): Note =
+    copy(text = text + "\n" + other.text, title = newTitle, createdAt = maxOf(createdAt, other.createdAt))
 
 /** Slow, optional second pass over a saved note. */
-fun interface NoteRefiner { fun refine(text: String): Refinement }
-
-interface NoteUpdater { fun update(id: Long, refinement: Refinement) }
+fun interface NoteRefiner { fun refine(text: String, candidates: List<Note>): Refinement }
 
 fun interface NoteOrganizer { fun categorize(text: String): String }
 
@@ -15,6 +17,8 @@ interface NoteStore {
     fun add(note: Note): Long
     fun all(): List<Note>
     fun delete(id: Long)
+    fun find(id: Long): Note?
+    fun update(note: Note)
 }
 
 /** Keyword rules. The first matching category wins. */
@@ -55,9 +59,10 @@ class NoteSession(
         if (text.isEmpty()) return Action.Ignore
         val armed = armedAt?.let { clock() - it <= timeoutMs } == true
         armedAt = null
-        val at = " $text ".indexOf(" $wake ")
-        if (at >= 0) {
-            val rest = text.substring(at + wake.length).trim()
+        val padded = " $text "
+        val heard = listOf(wake, "hey note", "hey nodes", "a notes").firstOrNull { " $it " in padded }
+        if (heard != null) {
+            val rest = padded.substringAfter(" $heard ").trim()
             if (rest.isNotEmpty()) return Action.Save(rest)
             armedAt = clock()
             return Action.Armed
